@@ -125,7 +125,7 @@ df_total_customers = pd.read_sql("""
     JOIN orders AS o
         ON od.orderNumber = o.orderNumber
     GROUP BY p.productCode, p.productName
-    ORDER BY numpurchasers DESC, p.productName ASC;
+    ORDER BY numpurchasers DESC, p.productCode ASC;
 """, conn)
 
 print(df_total_customers)
@@ -139,12 +139,12 @@ df_customers = pd.read_sql("""
         o.officeCode,
         o.city
     FROM offices AS o
-    JOIN employees AS e
+    LEFT JOIN employees AS e
         ON o.officeCode = e.officeCode
-    JOIN customers AS c
+    LEFT JOIN customers AS c
         ON e.employeeNumber = c.salesRepEmployeeNumber
     GROUP BY o.officeCode, o.city
-    ORDER BY n_customers DESC;
+    ORDER BY n_customers DESC, o.officeCode ASC;
 """, conn)
 
 print(df_customers)
@@ -182,3 +182,6 @@ df_under_20 = pd.read_sql("""
 print(df_under_20)
 
 conn.close()
+
+
+
