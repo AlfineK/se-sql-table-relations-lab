@@ -26,13 +26,14 @@ print(df_boston)
 # Replace None with your code
 
 df_zero_emp = pd.read_sql("""
-    SELECT o.officeCode, o.city, o.state
+    SELECT o.officeCode, o.city
     FROM offices AS o
     LEFT JOIN employees AS e
         ON o.officeCode = e.officeCode
-    GROUP BY o.officeCode, o.city, o.state
+    GROUP BY o.officeCode, o.city
     HAVING COUNT(e.employeeNumber) = 0;
 """, conn)
+
 
 print(df_zero_emp)
 
@@ -124,8 +125,9 @@ df_total_customers = pd.read_sql("""
     JOIN orders AS o
         ON od.orderNumber = o.orderNumber
     GROUP BY p.productCode, p.productName
-    ORDER BY numpurchasers DESC;
+    ORDER BY numpurchasers DESC, p.productName ASC;
 """, conn)
+
 print(df_total_customers)
 
 # STEP 9
@@ -133,17 +135,18 @@ print(df_total_customers)
 
 df_customers = pd.read_sql("""
     SELECT
+        COUNT(c.customerNumber) AS n_customers,
         o.officeCode,
-        o.city,
-        COUNT(c.customerNumber) AS n_customers
+        o.city
     FROM offices AS o
-    LEFT JOIN employees AS e
+    JOIN employees AS e
         ON o.officeCode = e.officeCode
-    LEFT JOIN customers AS c
+    JOIN customers AS c
         ON e.employeeNumber = c.salesRepEmployeeNumber
     GROUP BY o.officeCode, o.city
     ORDER BY n_customers DESC;
 """, conn)
+
 print(df_customers)
 
 
